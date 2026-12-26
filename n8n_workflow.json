@@ -30,7 +30,7 @@
         "headerParameters": {
           "parameters": [
             {
-              "name": "x-api-key",
+              "name": "YOUR_API_KEY",
               "value": "4574d0e91100ba9001278074"
             }
           ]
@@ -57,7 +57,7 @@
         "headerParameters": {
           "parameters": [
             {
-              "name": "x-api-key",
+              "name": "YOUR_API_KEY",
               "value": "4574d0e91100ba9001278074"
             }
           ]
