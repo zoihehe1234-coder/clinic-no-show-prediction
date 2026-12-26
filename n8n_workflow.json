@@ -1,0 +1,92 @@
+{
+  "name": "No-Show MCP Server",
+  "nodes": [
+    {
+      "id": "mcp",
+      "name": "MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "path": "noshow-mcp"
+      }
+    },
+    {
+      "id": "predict_noshow",
+      "name": "predict_noshow",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        200
+      ],
+      "parameters": {
+        "toolDescription": "Predict if a patient will miss an appointment",
+        "url": "https://radial-thigh-chill.ngrok-free.dev/predict",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "4574d0e91100ba9001278074"
+            }
+          ]
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"age\": {{ $fromAI(\"age\", \"patient age 5-80\", \"number\") }},\n\"lead_days\": {{ $fromAI(\"lead_days\", \"days between booking and appointment, 0-30\", \"number\") }},\n\"previous_noshows\": {{ $fromAI(\"previous_noshows\", \"missed appointments before, 0-5\", \"number\") }},\n\"distance_km\": {{ $fromAI(\"distance_km\", \"distance to clinic in km\", \"number\") }},\n\"reminder_sent\": {{ $fromAI(\"reminder_sent\", \"0 no, 1 yes\", \"number\") }},\n\"hour\": {{ $fromAI(\"hour\", \"appointment hour 9-20\", \"number\") }},\n\"weekday\": {{ $fromAI(\"weekday\", \"0 Monday to 5 Saturday\", \"number\") }}\n}"
+      }
+    },
+    {
+      "id": "get_stats",
+      "name": "get_stats",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        350
+      ],
+      "parameters": {
+        "toolDescription": "Dataset and model statistics",
+        "url": "https://radial-thigh-chill.ngrok-free.dev/stats",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "4574d0e91100ba9001278074"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "predict_noshow": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_stats": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
